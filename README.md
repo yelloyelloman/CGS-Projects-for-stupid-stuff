@@ -1,8 +1,8 @@
 # CGS Squad Expansion
 
-Single-player experiments for **Conflict: Global Storm / Conflict: Global Terror** on 32-bit Windows game builds. The current milestone supports a player and four teammates in an existing five-soldier mission. The command mods do not spawn soldiers or change mission files.
+Single-player experiments for **Conflict: Global Storm / Conflict: Global Terror** on 32-bit Windows game builds. The five-soldier command builds remain available. Six soldiers spawned in the experimental Mission 01 and Sherman was controllable with Ctrl+F7. These modules do not spawn soldiers.
 
-**Phase 4 is a placement test.** The cyan rectangle marks a possible position for a future sixth HUD card. It has no portrait, health display, selection or orders. Its position and visibility still need in-game confirmation.
+**Phase 8B is experimental.** Native Next/Previous cycling and an independent sixth dog tag passed offline tests. In-game confirmation is pending. Both need a separately supplied six-soldier mission matching the embedded hashes. No changes to squad orders are included.
 
 ## Choose a module
 
@@ -11,7 +11,9 @@ Single-player experiments for **Conflict: Global Storm / Conflict: Global Terror
 | [Advance Four](tests/AdvanceFour/README.md) | `CGSAdvanceFour.asi` | Four teammates moved on Go Here in single-player testing. Three receive a group order and the fourth receives an individual order. |
 | [Follow Four v2](tests/FollowFourV2/README.md) | `CGSFollowFourV2.asi` | Four teammates followed in testing. Repeat after changing leaders to check for regressions. |
 | [Phase 3 HUD diagnostic](tests/HudDiag/README.md) | `CGSHudDiag.asi` | Measures list activity and logical row positions. One stable sample recorded five accepted rows per presentation attempt. |
-| [Phase 4 HUD marker](tests/HudMarker/README.md) | `CGSHudMarker.asi` | Simulated rendering tests passed. The marker is optional and can run alongside the diagnostic. |
+| [Phase 4 HUD marker](tests/HudMarker/README.md) | `CGSHudMarker.asi` | The cyan marker appeared in game. Disable it before using Dog Tag. |
+| [Cycle Six](tests/CycleSix/README.md) | CGSControlSix.asi | Inserts the omitted soldier at wraparound. |
+| [Dog Tag](tests/DogTag/README.md) | CGSHudAtlas.asi | Separate card using the local catalog. |
 
 ## Compatibility
 
@@ -23,7 +25,7 @@ b231c91b87be145160d9e06bf8c889329c2a1f6ad3ca35234df89a454b28b8bd
 
 Check your copy in PowerShell with `Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\Games\CGSMPS\Conflict Global Terror\ConflictGlobal.exe'`. A different executable build needs its own address validation. Keep the identity checks enabled.
 
-The four test scripts use that reference path. The two HUD modules also check the absolute path at runtime. If your matching copy is elsewhere, adjust the path in the relevant `build.cmd` and the wide-string path in `hud_diag.c` or `hud_marker.c` before building. Use doubled backslashes in C strings.
+The scripts use the reference installation. Review paths in build scripts, C sources and headers if your matching installation is elsewhere. Keep all digest checks enabled.
 
 ## Build and test
 
@@ -34,6 +36,8 @@ Use Windows with Zig 0.14.1 on PATH, or set the environment variable `ZIG` to th
 .\tests\FollowFourV2\build.cmd
 .\tests\HudDiag\build.cmd
 .\tests\HudMarker\build.cmd
+.\tests\CycleSix\build.cmd
+.\tests\DogTag\build.cmd
 ```
 
 Each script targets `x86-windows-gnu`, runs its standalone test and writes the ASI to `staging\` on success. Tests read the reference executable without starting the game. The scripts refuse to overwrite an existing ASI. Preserve earlier builds separately before rebuilding.
