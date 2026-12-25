@@ -71,3 +71,16 @@
 !/tests/SquadMenu/build.cmd
 !/tests/SquadMenu/menu.c
 !/tests/SquadMenu/test.c
+
+!/tests/SquadSize/
+/tests/SquadSize/*
+!/tests/SquadSize/README.md
+!/tests/SquadSize/art.h
+!/tests/SquadSize/build.cmd
+!/tests/SquadSize/menu.c
+!/tests/SquadSize/storage.h
+!/tests/SquadSize/test.c
+!/tests/SquadSize/test_storage.h
+!/tests/SquadSize/variants.py
+!/tests/SquadSize/mission_check.h
+!/tests/SquadSize/build_support.py

@@ -40,10 +40,15 @@ done:
 #include <stdarg.h>
 #define ROOT L"D:\\Games\\CGSMPS\\Conflict Global Terror\\"
 static const BYTE missionHash[]={0x6d,0x9c,0x27,0x4e,0xcd,0x3e,0xf0,0x39,0x23,0x24,0x4c,0x2e,0x37,0xb3,0xaf,0xbb,0x23,0x22,0x84,0x50,0x0f,0x8f,0xf2,0x91,0x68,0xa1,0x5b,0x0b,0x3c,0xd2,0xaf,0x28};
+#ifdef CGS_SQUAD_SIZE
+#include "../SquadSize/mission_check.h"
+#else
+static BOOL supportedMissionSet(void){return matches_digest(ROOT L"mission01.dat",missionHash);}
+#endif
 static const BYTE dllHash[]={0xC9,0xD1,0x5A,0xB1,0x39,0xEB,0xD0,0x5F,0x9A,0xDA,0x33,0x6D,0x37,0x1A,0x26,0xDE,0x80,0x51,0x59,0xEF,0xE1,0xC5,0xB5,0x7F,0x16,0x50,0xEB,0xFB,0x5E,0x0D,0xE9,0xE6};
 static BOOL baseline(void){
     return matches_digest(ROOT L"ConflictGlobal.exe",identity) &&
-        matches_digest(ROOT L"mission01.dat",missionHash) &&
+        supportedMissionSet() &&
         matches_digest(ROOT L"Mission01.dll",dllHash);
 }
 static const DWORD ids[6]={0,1,2,3,364,365};
@@ -129,7 +134,7 @@ static int find(const Team *t,DWORD p){
     return -1;
 }
 // Never infer commandability from the HUD. Use the same side/category as 00422400.
-static BOOL team(Team *t,DWORD expected){
+static BOOL team(Team *t,DWORD expected,BOOL allowFive){
     *t=(Team){0};
     Globals g;
     DWORD vt,owner,table,p;
@@ -154,7 +159,8 @@ static BOOL team(Team *t,DWORD expected){
     }
     t->index=find(t,expected);
     if(p||t->index<0)return FALSE;
-    for(int i=0;i<6;i++)if(!t->p[i])return FALSE;
+    for(int i=0;i<5;i++)if(!t->p[i])return FALSE;
+    if(!t->p[5]&&!allowFive)return FALSE;
     return TRUE;
 }
 static BOOL live(const Team *t,int i){
@@ -190,7 +196,12 @@ __attribute__((used,noinline)) void __cdecl split_four(BYTE *player){
     int extra=-1;
     char msg[160];
     const char *why="GO skipped context";
-    if(roster->count!=4||!action(p)||!GET(p,0x448,leader)||!team(&t,leader)||
+#ifdef CGS_SQUAD_SIZE
+    const BOOL allowFive=TRUE;
+#else
+    const BOOL allowFive=FALSE;
+#endif
+    if(roster->count!=4||!action(p)||!GET(p,0x448,leader)||!team(&t,leader,allowFive)||
        t.player!=p||!live(&t,t.index))goto done;
     seen=1u<<t.index;
     for(int j=0;j<4;j++){
@@ -203,7 +214,7 @@ __attribute__((used,noinline)) void __cdecl split_four(BYTE *player){
     for(int i=0;i<6;i++)if(!(seen&(1u<<i)))extra=i;
     if(extra<0)goto done;
     // Only the missing fifth needs the native eligibility pass used at 00422482.
-    BOOL fifth=live(&t,extra)&&allowed(p,t.p[extra],1)==1;
+    BOOL fifth=t.p[extra]&&live(&t,extra)&&allowed(p,t.p[extra],1)==1;
     why="GO changed during eligibility";
     if(!same(&t)||!unchanged(group)||!action(p))goto done;
     give_one(player,group[3]);
@@ -214,6 +225,10 @@ __attribute__((used,noinline)) void __cdecl split_four(BYTE *player){
     why="GO changed during fifth";
     if(!unchanged(group))goto done;
     roster->count=3;
+    if(!t.p[extra]){
+        why="GO five-soldier squad, fourth teammate dispatched";
+        goto done;
+    }
     snprintf(msg,sizeof msg,"GO leader=%lu group=%lu,%lu,%lu fourth=%lu fifth=%lu dispatched=%d",
         ids[t.index],ids[find(&t,(DWORD)group[0])],ids[find(&t,(DWORD)group[1])],
         ids[find(&t,(DWORD)group[2])],ids[find(&t,(DWORD)group[3])],ids[extra],sent);
@@ -351,7 +366,7 @@ static void extend(const Team *t,DWORD now){
 __attribute__((used,noinline)) void __cdecl postFormation(DWORD leader){
     if(!ready||InterlockedCompareExchange(&busy,1,0))return;
     Team t;
-    if(team(&t,leader))extend(&t,GetTickCount());
+    if(team(&t,leader,FALSE))extend(&t,GetTickCount());
     InterlockedExchange(&busy,0);
 }
 // The native callee takes ECX=ESI (leader), no stack parameters.

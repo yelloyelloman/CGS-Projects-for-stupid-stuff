@@ -2,6 +2,11 @@
 #define GAME_ROOT L"D:\\Games\\CGSMPS\\Conflict Global Terror\\"
 static const BYTE catalogHash[]={0xf2,0xc6,0x5e,0xa9,0x18,0x3f,0xa5,0x0c,0x5f,0xf3,0xc4,0x01,0x21,0xc9,0x3c,0x9e,0x6d,0xab,0x02,0x7b,0xf0,0xd4,0x02,0xc6,0xb8,0x25,0xe7,0x0d,0x32,0xe8,0xeb,0xd1};
 static const BYTE missionHash[]={0x6d,0x9c,0x27,0x4e,0xcd,0x3e,0xf0,0x39,0x23,0x24,0x4c,0x2e,0x37,0xb3,0xaf,0xbb,0x23,0x22,0x84,0x50,0x0f,0x8f,0xf2,0x91,0x68,0xa1,0x5b,0x0b,0x3c,0xd2,0xaf,0x28};
+#ifdef CGS_SQUAD_SIZE
+#include "../SquadSize/mission_check.h"
+#else
+static BOOL supportedMissionSet(void){return matches_digest(GAME_ROOT L"mission01.dat",missionHash);}
+#endif
 static BYTE compressed[262144];
 typedef struct {WORD x,y,w,h;} Sprite;
 static Sprite sprites[142];
@@ -18,7 +23,7 @@ static BOOL loadAtlas(void){
     HANDLE f=CreateFileW(catalog,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     if(f==INVALID_HANDLE_VALUE)return FALSE;
     BYTE hdr[128];
-    BOOL ok=matches_digest(catalog,catalogHash)&&matches_digest(GAME_ROOT L"mission01.dat",missionHash)&&
+    BOOL ok=matches_digest(catalog,catalogHash)&&supportedMissionSet()&&
         slice(f,1596717,hdr,sizeof hdr)&&!memcmp(hdr,"DDS ",4)&&word(hdr+4)==124&&
         word(hdr+12)==256&&word(hdr+16)==1024&&!memcmp(hdr+84,"DXT5",4)&&
         slice(f,1596717+128,compressed,sizeof compressed);

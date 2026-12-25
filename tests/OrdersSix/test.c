@@ -106,6 +106,22 @@ int main(void){
         assert(recipients==(63u^(1u<<l)));
     }
     assert(nativeCalls==90);
+#ifdef CGS_SQUAD_SIZE
+    for(int l=0;l<5;l++){
+        setup(l,0);
+        table[1]=(DWORD)u[4];
+        assert(run(go,player,4)==99&&calls==1&&sim.count==3);
+        unsigned seen=1u<<indexOf(orders[0]);
+        for(int j=0;j<3;j++)seen|=1u<<indexOf(word(sim.unit[j]+8));
+        assert(seen==(31u^(1u<<l)));
+        runFollow(follow,u[l]);assert(!updates);
+        setup(l,0);table[1]=(DWORD)u[3];
+        sim.count=3;assert(run(go,player,3)==99&&!calls&&sim.count==3);
+        sim.count=4;assert(run(go,player,4)==99&&!calls&&sim.count==4);
+    }
+    table[1]=(DWORD)u[5];
+    puts("PASS all five leaders with four distinct recipients, native four-soldier fallback");
+#endif
     puts("PASS x86 bridges, both page protections, rollback, 90 three/four-slot configurations, all six leaders, five distinct recipients");
     setup(0,0x38);put(u[1]+0x360,1);put(u[2]+0x6c8,0);runFollow(follow,u[0]);assert(!updates);
     setup(0,0x38);put(u[1]+0x788,1);denied=(DWORD)u[2];runFollow(follow,u[0]);assert(!updates);
