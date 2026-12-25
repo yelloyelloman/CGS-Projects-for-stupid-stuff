@@ -9,3 +9,7 @@ The overlay matches the five widget pointers against six known unit IDs and draw
 Check portrait, name, health and selection while cycling in both directions. Verify the five original cards remain visible and the extra card hides with the squad list. Compare `CGSHudAtlas.asi.log` leader and extra IDs with what you see. Exit fully to restore the previous module.
 
 The build tests roster validation, duplicate suppression and graphics failure paths. Optional `test_device.c` uses native D3D9 (same Zig target, link d3d9, user32 and bcrypt). Run it in a separate empty directory with a role argument 0 through 3. It writes `card.bgra` in the working directory. Four offline renders stayed within bounds and restored the tested device state. In-game appearance remains unverified.
+
+## Phase 8B in-game checkpoint
+
+The HUD log recorded 17 samples with Sherman as both leader and the extra soldier (ID 0). The five native slots contained IDs 1, 2, 365, 364 and 3. At 1920 × 1080 the overlay reported a 237 × 125 rectangle at (1277, 687). No logged interval reported a draw failure. Visual alignment, highlighting and resemblance to the native cards still need a player check.
